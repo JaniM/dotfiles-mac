@@ -2,8 +2,7 @@
   description = "Darwin system flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-    nixpkgs-old.url = "github:NixOS/nixpkgs/nixos-24.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nix-darwin.url = "github:LnL7/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -30,6 +29,7 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "bk";
           home-manager.users.janimustonen = import ./home.nix;
 
           home-manager.extraSpecialArgs = {
@@ -44,6 +44,6 @@
     # $ darwin-rebuild build --flake .
     darwinConfigurations."jazz" = mkSystem ./jazz;
     darwinConfigurations."treble" = mkSystem ./treble;
-    darwinConfigurations."seequ" = mkSystem ./treble;
+    darwinConfigurations."seequ" = mkSystem ./seequ;
   };
 }

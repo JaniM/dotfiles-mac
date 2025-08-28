@@ -31,9 +31,11 @@ in {
     ];
     casks = [
       { name = "tidal"; }
-      { name = "todoist"; }
-      { name = "raycast"; }
-      { name = "readdle-spark"; }
+      # Karabiner 15 registers its daemons via SMAppService from hardcoded
+      # paths under /Library/Application Support, which the nix-darwin
+      # module can't provide from the Nix store.
+      # https://github.com/nix-darwin/nix-darwin/issues/1041
+      { name = "karabiner-elements"; }
     ];
   };
 
@@ -78,7 +80,6 @@ in {
     config = builtins.readFile ./sketchybar/config.sh;
   };
 
-  services.karabiner-elements.enable = true;
   nix.package = pkgs.nix;
 
   nix.settings.experimental-features = "nix-command flakes";

@@ -36,7 +36,7 @@ fi
 
 if ! type darwin-rebuild > /dev/null; then
   echo "Installing darwin-rebuild"
-  nix run nix-darwin -- switch --flake $dotfiles
+  sudo nix --extra-experimental-features "nix-command flakes" run nix-darwin -- switch --flake $dotfiles
   exit 0
 fi
 

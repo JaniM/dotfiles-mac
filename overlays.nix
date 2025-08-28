@@ -15,8 +15,6 @@
           };
       });
 
-      # https://github.com/LnL7/nix-darwin/issues/1041
-      inherit (inputs.nixpkgs-old.legacyPackages.${super.system}) karabiner-elements;
     })
   ];
 }
