@@ -1539,6 +1539,12 @@
                     }
                 ]
             },
+            "devices": [
+                {
+                    "identifiers": { "is_keyboard": true },
+                    "swap_grave_accent_and_non_us_backslash": true
+                }
+            ],
             "name": "Default",
             "selected": true,
             "virtual_hid_keyboard": {
