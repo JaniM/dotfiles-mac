@@ -1,0 +1,28 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+
+usage() {
+    print -u2 "Usage: ${0:t} [-k key]... [--] [command [args...]]"
+}
+
+keys=()
+while getopts "k:h" opt; do
+    case $opt in
+        k) keys+=("$OPTARG") ;;
+        h) usage; exit 0 ;;
+        *) usage; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+(( $# )) || set -- "${SHELL:-zsh}"
+
+eval "$(ssh-agent -s)" >/dev/null
+trap 'ssh-agent -k >/dev/null 2>&1 || true' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+ssh-add -q "${keys[@]}"
+
+"$@"
