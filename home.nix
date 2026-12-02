@@ -40,6 +40,7 @@ in {
       tldr
       poetry
       comma
+      gpg-tui
 
       # Karabiner Elements configuration
       (if isDarwin then goku else pkgs.null)
@@ -78,6 +79,8 @@ in {
         ];
       };
 
+      gpg.enable = true;
+
       zoxide.enable = true;
 
       fzf = {
@@ -92,6 +95,12 @@ in {
 
       # Let Home Manager install and manage itself.
       home-manager.enable = true;
+    };
+
+    services.gpg-agent = {
+      enable = true;
+      # The default (pinentry-gnome3) doesn't work on macOS
+      pinentry.package = if isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses;
     };
   };
 }

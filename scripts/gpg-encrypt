@@ -1,0 +1,51 @@
+#!/usr/bin/env zsh
+# Write a message in nvim, pick the recipient's key in gpg-tui, and print the
+# ASCII-armored ciphertext to stdout.
+set -euo pipefail
+
+usage() {
+    print -u2 "Usage: ${0:t}"
+    print -u2
+    print -u2 "Write a message in nvim, pick a recipient in gpg-tui (enter to select,"
+    print -u2 "q to cancel) and print the encrypted message to stdout."
+}
+
+while getopts "h" opt; do
+    case $opt in
+        h) usage; exit 0 ;;
+        *) usage; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+(( $# == 0 )) || { usage; exit 2 }
+
+if [[ ! -t 0 ]]; then
+    print -u2 "${0:t}: stdin must be a terminal"
+    exit 1
+fi
+
+umask 077
+tmpdir=$(mktemp -d)
+trap 'rm -rf "$tmpdir"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+message="$tmpdir/message.txt"
+: > "$message"
+
+nvim -n -i NONE -c 'set noundofile nobackup nowritebackup' -- "$message" >/dev/tty
+
+if [[ $(<"$message") != *[^[:space:]]* ]]; then
+    print -u2 "Empty message, aborting."
+    exit 1
+fi
+
+# gpg-tui draws its UI on stderr and prints the selection to stdout.
+recipient=$(gpg-tui --select key-fingerprint)
+if [[ -z $recipient || $recipient == '[?]' ]]; then
+    print -u2 "No key selected, aborting."
+    exit 1
+fi
+
+gpg --armor --encrypt --recipient "$recipient" --output - -- "$message"
