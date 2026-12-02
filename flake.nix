@@ -8,9 +8,10 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs-unstable";
     home-manager.url = "github:nix-community/home-manager/master";
     home-manager.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, nixpkgs-unstable, home-manager, ... }:
+  outputs = inputs@{ self, nix-darwin, nixpkgs, nixpkgs-unstable, home-manager, nix-homebrew, ... }:
   let
     include = path: if builtins.pathExists path then path else null;
     withoutNulls = list: builtins.filter (x: x != null) list;
@@ -24,6 +25,8 @@
         ./configuration.nix
         (import ./overlays.nix { inherit inputs; })
         (include (root + "/configuration.nix"))
+
+        nix-homebrew.darwinModules.nix-homebrew
 
         home-manager.darwinModules.home-manager
         {

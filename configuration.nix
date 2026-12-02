@@ -23,6 +23,15 @@ in {
     pkgs.sketchybar-app-font
   ];
 
+  # Manages the Homebrew installation itself (pinned version).
+  # Packages are still managed through `homebrew` below.
+  nix-homebrew = {
+    enable = true;
+    user = "janimustonen";
+    # Take over the existing Homebrew installation, keeping installed packages
+    autoMigrate = true;
+  };
+
   homebrew = {
     enable = true;
     onActivation.cleanup = "uninstall";
